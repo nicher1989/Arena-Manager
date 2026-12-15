@@ -3638,16 +3638,23 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function pipe(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function encodeSave(obj) {
   const raw = new TextEncoder().encode(JSON.stringify(obj));
-  if (typeof CompressionStream !== 'undefined') return 'AM1z:' + b64(await pipe(raw, new CompressionStream('gzip')));
-  return 'AM1j:' + b64(raw);
+  const body = typeof CompressionStream !== 'undefined' ? 'AM1z:' + b64(await pipe(raw, new CompressionStream('gzip'))) : 'AM1j:' + b64(raw);
+  return body + '#' + body.length;
 }
 async function decodeSave(code) {
-  code = code.replace(/\s+/g, '');
+  // Tål mellomrom, linjeskift, anførselstegn og usynlige tegn som kopiering kan legge til
+  code = code.replace(/[^A-Za-z0-9+/=:#]/g, '');
+  const at = code.indexOf('AM1'); if (at > 0) code = code.slice(at);
+  const hash = code.lastIndexOf('#');
+  if (hash > 0) {
+    const want = +code.slice(hash + 1); code = code.slice(0, hash);
+    if (want && code.length !== want) throw new Error(`the code is cut off (${code.length} of ${want} characters). Copy it again with the Copy code button.`);
+  }
   const kind = code.slice(0, 5), body = code.slice(5);
   let raw;
   if (kind === 'AM1z:') raw = await pipe(unb64(body), new DecompressionStream('gzip'));
   else if (kind === 'AM1j:') raw = unb64(body);
-  else throw new Error('Not an Arena Manager code');
+  else throw new Error('this is not an Arena Manager code');
   const o = JSON.parse(new TextDecoder().decode(raw));
   if (!o || !Array.isArray(o.teams) || !o.playerKey) throw new Error('The code is incomplete');
   return o;
@@ -3662,13 +3669,16 @@ $('carG').onclick = () => {
 $('expG').onclick = async () => {
   syncG();
   const code = await encodeSave(G);
-  openDlg(`<h2>Export career</h2><div class="hint">Season ${G.season} · ${esc(ME.name)} · ${Math.round(code.length / 1024)} KB. Copy the code and keep it in Notes, or paste it into Import career in the other version.</div>
+  openDlg(`<h2>Export career</h2><div class="hint">Season ${G.season} · ${esc(ME.name)} · ${Math.round(code.length / 1024)} KB. Copy the code and keep it in Notes, or paste it into Import career in the other version. The whole code is ${code.length} characters.</div>
     <textarea id="exT" readonly class="sv-t">${code}</textarea>
     <div class="acts"><button class="btn" id="exC">Copy code</button></div>`);
   $('exT').onfocus = () => $('exT').select();
   $('exC').onclick = async () => {
-    try { await navigator.clipboard.writeText(code); toast('Code copied'); }
-    catch (e) { $('exT').focus(); $('exT').select(); try { document.execCommand('copy'); toast('Code copied'); } catch (e2) { toast('Select the text and copy it by hand'); } }
+    try { await navigator.clipboard.writeText(code); toast(`Code copied (${code.length} characters)`); return; } catch (e) { /* prøv neste */ }
+    const t = $('exT'); t.readOnly = false; t.focus(); t.setSelectionRange(0, t.value.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    t.readOnly = true;
+    toast(ok ? `Code copied (${code.length} characters)` : 'Could not copy. Tap the text, choose Select All, then Copy.');
   };
 };
 $('impG').onclick = () => {
@@ -3678,7 +3688,8 @@ $('impG').onclick = () => {
   $('imX').onclick = closeDlg;
   $('imOk').onclick = async () => {
     let o;
-    try { o = await decodeSave($('imT').value); } catch (e) { $('imE').textContent = 'That code did not work: ' + e.message; return; }
+    try { o = await decodeSave($('imT').value); }
+    catch (e) { $('imE').textContent = 'That code did not work: ' + (/JSON|gzip|decompress|atob|decode|Invalid|corrupt|fetch|TypeError|Unexpected/i.test(e.message + e.name) ? 'it looks incomplete or damaged. Copy it again with the Copy code button.' : e.message) + ` (pasted ${$('imT').value.length} characters)`; return; }
     G = o; League.renameLeague(G.teams, G.found || []);
     live = false; md = []; plan = null; m = null; phase = 'pre'; index(); saveGame(); closeDlg(); setView('squad');
     toast(`Welcome back – season ${G.season}, ${ME.name}`);
