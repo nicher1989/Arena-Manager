@@ -128,9 +128,16 @@ html{touch-action:manipulation}
   <div id="lStats"></div>
   <div class="leg" id="lLeg"><span style="color:#8fb87a">▌</span> promotion · <span style="color:var(--away)">▌</span> relegation · <span style="color:var(--acc)">▌</span> champion · RD = round difference · Str = strength</div>
   <div class="fx" id="fx"></div>
-  <div class="lfoot"><span class="hint" id="hist"></span><button class="mini" id="carG">Career</button><span class="lfb" style="display:flex;gap:6px"><button class="mini" id="expG">Export career</button><button class="mini" id="impG">Import career</button><button class="mini" id="newGame">New game</button></span></div>
+  <div class="lfoot"><span class="hint" id="hist"></span><button class="mini" id="carG">Career</button><span class="lfb" style="display:flex;gap:6px"><button class="mini" id="expG">Export career</button><button class="mini" id="impG">Import career</button><button class="mini" id="newGame">Main menu</button></span></div>
 </div>
 <div id="loading" hidden>Loading your career…</div>
+<div id="menu" hidden><div class="mnw" id="mnw"></div></div>
+<div id="dft" hidden>
+  <div class="dhd"><div class="dtl"><b>Draft</b><span id="dRnd"></span></div><div class="dtk" id="dTick"></div><button class="mini" id="dAuto">Auto-pick rest</button></div>
+  <div class="dbody"><div class="list two" id="dList"></div>
+    <div class="dside"><div class="dturn" id="dTurn"></div><div class="mtabs" id="dTabs"></div><div class="dcnt" id="dCnt"></div></div>
+    <div class="box pane" id="dDet"></div></div>
+</div>
 <style>
 .mtabs{display:flex;gap:4px}
 .mtabs button{flex:1;background:transparent;border:1px solid var(--line);min-height:40px;cursor:pointer;font:700 13px "Barlow Condensed",system-ui,sans-serif;color:var(--dim)}
@@ -617,6 +624,48 @@ body{font:500 17px/1.2 "Barlow Condensed",system-ui,sans-serif;background:var(--
 #carG{display:none}
 .carl{display:flex;flex-direction:column;gap:8px;margin-top:10px}.carl .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.carl small{font:500 14px 'Barlow Condensed',sans-serif;color:var(--dim);letter-spacing:0}
 .sv-t{width:100%;min-height:140px;margin:8px 0;background:#0a0706;color:var(--ink);border:1px solid var(--line);font:13px/1.3 ui-monospace,monospace;padding:8px;word-break:break-all;resize:vertical}
+
+/* Hovedmeny */
+#menu{position:fixed;inset:0;z-index:75;background:radial-gradient(ellipse at 50% 30%,#2a1c12,#0d0a09 70%);display:flex;align-items:stretch;justify-content:center;padding:max(10px,env(safe-area-inset-top)) calc(env(safe-area-inset-right) + 24px) max(10px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 24px)}
+#menu[hidden]{display:none}
+#pkd{z-index:90!important}#toast{z-index:95}
+.mnw{width:100%;max-width:900px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;position:relative}
+.mtitle{font:700 44px 'Cinzel',serif;color:var(--acc);text-align:center;margin-top:12vh;text-shadow:0 0 24px #c9945a66,0 3px 6px #000}
+.msub{text-align:center;color:var(--dim);font-size:17px;margin-bottom:18px}
+.mbtns{display:flex;gap:12px;justify-content:center}.mbtns .btn{min-width:180px;min-height:48px;font-size:18px}
+.mnw h2{font:700 26px 'Cinzel',serif;color:var(--acc);margin:0}
+.mback{align-self:flex-start}
+.slots{display:flex;flex-direction:column;gap:6px}
+.slot{display:flex;gap:6px;align-items:stretch}
+.slb{flex:1;text-align:left;background:var(--panel);border:1px solid var(--line);padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.slb b{font:700 19px 'Cinzel',serif;color:var(--acc)}.slb span{color:var(--dim);font-size:15px}
+.slot.empty{border:1px dashed var(--line);padding:12px;color:var(--dim)}
+.tpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.tpick button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}
+.tpick button b{font:600 17px 'Cinzel',serif}.tpick button span{color:var(--dim);font:700 13px "Barlow Condensed",sans-serif}
+/* Draft */
+#dft{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column;gap:5px;padding:max(6px,env(safe-area-inset-top)) calc(env(safe-area-inset-right) + 24px) max(6px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 24px)}
+#dft[hidden]{display:none}
+.dhd{display:flex;align-items:center;gap:12px;min-height:34px}
+.dtl{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.dtl b{font:700 22px 'Cinzel',serif;color:var(--acc)}.dtl span{color:var(--dim);font-size:15px}
+.dtk{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--ink);display:flex;gap:6px;align-items:center}.dtk b{color:var(--away);font-weight:600}
+.dbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;position:relative}
+#dList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;align-content:start;column-gap:6px;overflow-y:auto;border:0;background:transparent}
+#dList .mr{grid-template-columns:minmax(0,1fr) 46px 32px 26px 32px;gap:3px;padding:0 5px;min-height:34px;font-size:16px;background:#0a0706;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#dList .mr.hd{top:0;min-height:24px;font-size:11px;letter-spacing:0}#dList .mr.hd span:nth-child(n+2){text-align:center}
+#dList .mr.hd [data-ds]{cursor:pointer}#dList .mr.hd [data-ds].on{color:var(--acc)}
+#dList .mr.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
+#dList .pot{color:#9fd07a}
+.dside{display:flex;flex-direction:column;gap:6px}
+.dturn{font-size:16px;color:var(--dim);min-height:22px}.dturn .you{color:var(--acc);font:700 18px 'Cinzel',serif}
+.dside .mtabs{flex-direction:column}.dside .mtabs button{flex:none;min-height:38px;font-size:14px}
+.dcnt{display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:14px;color:var(--dim)}.dcnt b{color:var(--ink)}.dcnt .lo b{color:var(--away)}
+#dDet{display:none;position:absolute;top:0;right:158px;bottom:0;width:min(600px,calc(100% - 168px));z-index:6;max-width:none;max-height:none;overflow:hidden;padding:8px 12px;box-shadow:-14px 0 30px #000c}
+#dDet.open{display:block}
+.ddi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px}
+.ddl .por{float:right;margin-left:8px}.ddl h2{margin:0;font-size:22px}
+.ddr{padding-right:30px}.ddr .stats{font-size:14px;line-height:1.1}.ddr .btn{margin-top:10px;width:100%}
+#dAuto{min-height:34px;white-space:nowrap}
 /* v16: liggende format */
 .sqL{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #sqDet{display:none}
@@ -2146,10 +2195,12 @@ const Transfers = (() => {
   function init(st) {
     if (st.gold == null) {
       st.gold = START_GOLD;
-      // nytt spill: din stall starter med 14, så du har plass til to nye
+      // nytt spill: din stall starter med 14, så du har plass til to nye (ikke etter draft: der velger du selv alle 16)
       const t = teamOf(st, st.playerKey);
+      if (!st.drafted) {
       t.creatures.sort((a, b) => L.ability(b) - L.ability(a));
       t.creatures = t.creatures.slice(0, 14);
+      }
     }
     st.market = st.market || []; st.bids = st.bids || []; st.forSale = st.forSale || {};
     st.negotiations = st.negotiations || {}; st.found = st.found || []; st.wildId = st.wildId || 1;
@@ -2296,7 +2347,7 @@ const Transfers = (() => {
     const used = L.usedNamesOf(st.teams); st.found.forEach(c => used.add(c.name));
     const div = me(st).div;
     const q = { 3: -0.9, 2: -0.1, 1: 0.7 }[div];
-    st.found = [];
+    st.found = st.found.filter(c => c.free); // frie agenter blir værende
     for (let i = 0; i < 3; i++) {
       const role = L.ROLES[Math.floor(rng() * L.ROLES.length)];
       const c = L.makeCreature(rng, role, Math.floor(rng() * 4), q, used, 'W-' + (st.wildId++), [17, 23]);
@@ -2345,6 +2396,107 @@ const Transfers = (() => {
 })();
 
 
+// Draft: nytt spill der du velger lag og drafter troppen din i divisjon 3.
+// Divisjon 1 og 2 beholder ferdige tropper. Alle åtte lag i divisjon 3 legger spillerne sine i én pott,
+// pluss et ekstra sett, og velger i slangerekkefølge (du først) til alle har 16. Resten blir frie agenter.
+const Draft = (() => {
+  const L = typeof League !== 'undefined' ? League : require('./data.js');
+  const S = typeof Season !== 'undefined' ? Season : require('./season.js');
+  const SQUAD = 16, DIV = 3, EXTRA_SETS = 2;
+  const TARGET = { guardian: 3, warrior: 4, archer: 3, mage: 3, healer: 3 };
+  const MIN = { guardian: 2, warrior: 3, archer: 2, mage: 2, healer: 2 };
+  const MAX = { guardian: 4, warrior: 5, archer: 4, mage: 4, healer: 4 };
+  const SET_ROLES = ['guardian', 'guardian', 'guardian', 'warrior', 'warrior', 'warrior', 'warrior',
+    'archer', 'archer', 'archer', 'mage', 'mage', 'mage', 'healer', 'healer', 'healer'];
+  const round5 = v => Math.max(5, Math.round(v / 5) * 5);
+
+  // Nytt spill med valgt lag. seed gir variasjon mellom karrierer.
+  function create(playerKey, seed) {
+    seed = seed == null ? 7331 : seed;
+    const teams = L.build();
+    const me = teams.find(t => t.key === playerKey);
+    if (!me) throw new Error('Unknown team ' + playerKey);
+    // Du starter alltid i divisjon 3: bytt plass (og tropp) med Ashen Ravens om nødvendig
+    if (me.div !== DIV) {
+      const ash = teams.find(t => t.key === 'ASH');
+      for (const k of ['div', 'quality', 'creatures']) { const v = me[k]; me[k] = ash[k]; ash[k] = v; }
+    }
+    const st = { version: 1, season: 1, round: 0, seed, playerKey, aiLevel: 1, teams, history: [], md: null, plan: null };
+    const rng = L.rngOf(seed * 7 + 13);
+    const d3 = teams.filter(t => t.div === DIV);
+    const pool = d3.flatMap(t => t.creatures);
+    d3.forEach(t => { t.creatures = []; });
+    // Ekstra spillere, litt svakere enn snittet i divisjonen
+    const used = L.usedNamesOf(teams); pool.forEach(c => used.add(c.name));
+    for (let s = 0; s < EXTRA_SETS; s++) SET_ROLES.forEach((role, i) =>
+      pool.push(L.makeCreature(rng, role, i, -0.9, used, 'FA-' + (s * SET_ROLES.length + i))));
+    // Rekkefølge: du først, resten tilfeldig
+    const others = d3.map(t => t.key).filter(k => k !== playerKey);
+    for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+    st.draft = { order: [playerKey].concat(others), n: 0, pool, log: [] };
+    st.drafted = 1; // Transfers.init skal ikke kutte troppen din til 14
+    S.startSeason(st);
+    return st;
+  }
+
+  const teamOf = (st, k) => st.teams.find(t => t.key === k);
+  const done = st => !st.draft || st.draft.n >= SQUAD * st.draft.order.length;
+  // Slange: runde 1 forover, runde 2 bakover osv.
+  function current(st) {
+    if (done(st)) return null;
+    const d = st.draft, n = d.order.length, r = Math.floor(d.n / n), i = d.n % n;
+    return d.order[r % 2 === 0 ? i : n - 1 - i];
+  }
+  const roundOf = st => Math.floor(st.draft.n / st.draft.order.length) + 1;
+  function counts(team) { const c = {}; for (const r in TARGET) c[r] = 0; team.creatures.forEach(x => c[x.roleKey]++); return c; }
+
+  function pick(st, key, id) {
+    if (current(st) !== key) return { ok: false, msg: 'Not your turn.' };
+    const d = st.draft, i = d.pool.findIndex(c => c.id === id);
+    if (i < 0) return { ok: false, msg: 'Already taken.' };
+    const c = d.pool.splice(i, 1)[0], t = teamOf(st, key);
+    c.team = key; c.condition = 100; t.creatures.push(c);
+    d.log.push({ n: d.n, team: key, id: c.id, name: c.name });
+    d.n++;
+    return { ok: true, c };
+  }
+
+  // Datalagenes valg: beste spiller med tanke på hva laget mangler, innenfor rollegrensene
+  function aiChoice(st, key) {
+    const d = st.draft, t = teamOf(st, key), have = counts(t), left = SQUAD - t.creatures.length;
+    const short = Object.keys(MIN).filter(r => have[r] < MIN[r]);
+    const need = short.reduce((s, r) => s + MIN[r] - have[r], 0);
+    const rng = L.rngOf(st.seed * 31 + d.n * 17 + 5);
+    let best = null, bs = -Infinity;
+    for (const c of d.pool) {
+      const r = c.roleKey;
+      if (have[r] >= MAX[r]) continue;
+      if (left <= need && !short.includes(r)) continue;
+      const ab = L.ability(c);
+      const s = ab + Math.max(0, TARGET[r] - have[r]) * 0.9 + Math.max(0, c.potential - ab) * 0.12 + rng() * 0.8;
+      if (s > bs) { bs = s; best = c; }
+    }
+    return best || d.pool[0];
+  }
+  function aiPick(st) { const k = current(st); if (!k) return null; const c = aiChoice(st, k); return pick(st, k, c.id); }
+  // La datalagene velge til det er spillerens tur (eller draften er ferdig)
+  function runAI(st) { const out = []; while (!done(st) && current(st) !== st.playerKey) out.push(aiPick(st).c); return out; }
+  // Spilleren lar assistenten velge resten
+  function autoRest(st) { while (!done(st)) aiPick(st); }
+  // Frie agenter etter draften: billige og tilgjengelige på markedet
+  function finish(st, value) {
+    if (!done(st)) return false;
+    const fa = st.draft.pool;
+    st.found = (st.found || []).filter(c => !c.free);
+    for (const c of fa) { c.free = 1; c.team = 'WILD'; c.fee = round5((value ? value(c) : 40) * 0.6); st.found.push(c); }
+    st.draftLog = st.draft.log; st.drafted = 1;
+    delete st.draft;
+    return true;
+  }
+  return { SQUAD, TARGET, MIN, MAX, create, current, done, roundOf, counts, pick, aiChoice, aiPick, runAI, autoRest, finish };
+})();
+
+
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2388,7 +2540,10 @@ const myPos = () => Season.table(G, ME.div).findIndex(r => r.key === ME.key) + 1
 
 // ---------- Lagring: Claude-kontoen (db) med lokal reserve ----------
 let DB = null, UID = null;
-const LSKEY = 'arena-manager-save-v1';
+const LSKEY = 'arena-manager-save-v1', SLOTS = 5, IDXKEY = 'arena-manager-slots';
+let curSlot = 1;
+const slotKey = n => 'arena-manager-slot-' + n;
+const dbSfx = n => n === 1 ? '' : '_s' + n;
 async function initStore() {
   try {
     if (typeof claude === 'undefined' || !claude.use) return;
@@ -2400,15 +2555,35 @@ async function initStore() {
   } catch (e) { DB = null; }
 }
 const docPath = n => `data/users/${UID}/${n}`;
-async function loadGame() {
+// Oversikt over lagringsplassene (lag, divisjon, sesong, kamper)
+function readIndex() { try { const v = JSON.parse(localStorage.getItem(IDXKEY) || 'null'); if (Array.isArray(v)) return v; } catch (e) {} return []; }
+function writeIndex(ix) { try { localStorage.setItem(IDXKEY, JSON.stringify(ix)); } catch (e) {} if (DB) DB.doc(docPath('arena_slots')).set({ json: JSON.stringify(ix) }).catch(() => {}); }
+async function loadIndex() {
+  let ix = readIndex();
+  if (DB) { try { const d = await DB.doc(docPath('arena_slots')).get(); if (d.exists) { const v = JSON.parse(d.data().json); if (Array.isArray(v) && v.length >= ix.length) ix = v; } } catch (e) {} }
+  // Eldre lagring uten plasser blir plass 1
+  if (!ix.length) {
+    const g = await loadGame(1, true);
+    if (g && g.teams) { ix = [summary(g, 1)]; writeIndex(ix); }
+  }
+  return ix;
+}
+function summary(g, slot) {
+  const t = g.teams.find(x => x.key === g.playerKey) || {};
+  const played = (g.history || []).length * Season.ROUNDS + (g.round || 0);
+  return { slot, key: g.playerKey, team: t.name, div: t.div, season: g.season, played, draft: !!g.draft, updated: Date.now() };
+}
+async function loadGame(slot, legacy) {
+  slot = slot || curSlot;
   if (DB) {
     try {
-      const meta = await DB.doc(docPath('arena_meta')).get();
+      const sx = dbSfx(slot);
+      const meta = await DB.doc(docPath('arena_meta' + sx)).get();
       if (meta.exists) {
         const md0 = meta.data();
         const parts = [];
         for (let i = 0; i < 3; i++) {
-          const p = await DB.doc(docPath('arena_teams' + i)).get();
+          const p = await DB.doc(docPath('arena_teams' + i + sx)).get();
           if (!p.exists || p.data().saveId !== md0.saveId) throw new Error('mismatch');
           parts.push(...JSON.parse(p.data().json));
         }
@@ -2416,24 +2591,33 @@ async function loadGame() {
       }
     } catch (e) { /* faller tilbake til lokal lagring */ }
   }
-  try { const raw = localStorage.getItem(LSKEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  try {
+    const raw = localStorage.getItem(slotKey(slot)) || (slot === 1 ? localStorage.getItem(LSKEY) : null);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
   return null;
 }
 let saving = Promise.resolve();
 function saveGame() {
-  G.md = md.slice(); G.plan = plan ? JSON.parse(JSON.stringify(plan)) : null; G.aiLevel = aiLevel;
-  const full = JSON.stringify(G);
-  try { localStorage.setItem(LSKEY, full); } catch (e) {}
+  if (!G.draft) { G.md = md.slice(); G.plan = plan ? JSON.parse(JSON.stringify(plan)) : null; G.aiLevel = aiLevel; }
+  const full = JSON.stringify(G), slot = curSlot;
+  try { localStorage.setItem(slotKey(slot), full); } catch (e) {}
+  const ix = readIndex().filter(x => x.slot !== slot); ix.push(summary(G, slot)); ix.sort((a, b) => a.slot - b.slot); writeIndex(ix);
   if (!DB) return;
-  const snapshot = JSON.parse(full);
+  const snapshot = JSON.parse(full), sx = dbSfx(slot);
   saving = saving.then(async () => {
     try {
       const saveId = Date.now() + '-' + Math.floor(Math.random() * 1e6);
-      for (let i = 0; i < 3; i++) await DB.doc(docPath('arena_teams' + i)).set({ saveId, json: JSON.stringify(snapshot.teams.slice(i * 8, i * 8 + 8)) });
+      for (let i = 0; i < 3; i++) await DB.doc(docPath('arena_teams' + i + sx)).set({ saveId, json: JSON.stringify(snapshot.teams.slice(i * 8, i * 8 + 8)) });
       const meta = Object.assign({}, snapshot); delete meta.teams;
-      await DB.doc(docPath('arena_meta')).set({ saveId, json: JSON.stringify(meta) });
+      await DB.doc(docPath('arena_meta' + sx)).set({ saveId, json: JSON.stringify(meta) });
     } catch (e) { /* lokal kopi finnes */ }
   });
+}
+function deleteSlot(slot) {
+  try { localStorage.removeItem(slotKey(slot)); if (slot === 1) localStorage.removeItem(LSKEY); } catch (e) {}
+  writeIndex(readIndex().filter(x => x.slot !== slot));
+  if (DB) DB.doc(docPath('arena_meta' + dbSfx(slot))).delete().catch(() => {});
 }
 const statusOf = id => { const i = md.indexOf(id); if (i < 0) return 'R'; return plan && plan.field.some(f => f.id === id) ? 'S' : 'B'; };
 function myRating() {
@@ -3476,12 +3660,15 @@ function roundDone() {
   phase = m.over ? 'over' : 'pause';
   if (!m.over) draft = Engine.currentLineup(m, 'home');
   renderAll(); FX.roundWon(r.winner);
-  setTimeout(() => showEvent(won ? 'good' : 'bad', `<div class="big">${won ? 'Round won' : 'Round lost'}</div>
+  // Teksten bygges nå: kampen kan være avsluttet (m = null) før meldingen vises
+  const evHtml = `<div class="big">${won ? 'Round won' : 'Round lost'}</div>
     <h2>Round ${r.n} to ${esc(wn)}${r.wipe ? ' (whole team knocked out)' : ''}</h2>
-    <p>Points ${r.points.home}–${r.points.away} · rounds ${m.roundWins.home}–${m.roundWins.away}</p>${koList}`,
-    m.over ? matchDone : null), 850);
+    <p>Points ${r.points.home}–${r.points.away} · rounds ${m.roundWins.home}–${m.roundWins.away}</p>${koList}`;
+  const isOver = m.over, mm = m;
+  setTimeout(() => { if (m === mm) showEvent(won ? 'good' : 'bad', evHtml, isOver ? matchDone : null); }, 850);
 }
 function matchDone() {
+  if (!m) return;
   const w = m.winner === 'home';
   addLine(w ? `Victory! ${ME.name} win ${m.roundWins.home}–${m.roundWins.away}.` : `Defeat. ${m.sides.away.name} win ${m.roundWins.away}–${m.roundWins.home}.`, 'big');
   showEvent(w ? 'good' : 'bad', `<div class="big">${w ? 'Victory!' : 'Defeat'}</div>
@@ -3626,10 +3813,7 @@ function renderTable() {
   $('hist').textContent = G.history.length ? 'History: ' + G.history.map(h => `S${h.season} D${h.div} #${h.pos}${h.champion ? ' ★' : ''}`).join(' · ') : '';
 }
 $('divTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { leagueDiv = +b.dataset.d; renderLeague(); } });
-$('newGame').onclick = () => openPick('Start a new game? Your current career will be lost.', [{ v: 'no', t: 'Keep playing' }, { v: 'yes', t: 'Start a new game' }], 'no', v => {
-  if (v !== 'yes') return;
-  G = Season.newGame('ASH'); live = false; md = []; plan = null; m = null; phase = 'pre'; index(); saveGame(); setView('squad');
-});
+$('newGame').onclick = () => { closeDlg(); showMenu(); };
 
 
 // ---------- Eksporter / importer karriere (flytting og backup) ----------
@@ -3663,7 +3847,7 @@ $('carG').onclick = () => {
   openDlg(`<h2>Career</h2><div class="hint">Season ${G.season} · ${esc(ME.name)}</div><div class="carl">
     <button class="btn ghost" data-c="expG">Export career<small>Copy a code for backup or moving</small></button>
     <button class="btn ghost" data-c="impG">Import career<small>Paste a code to continue a career</small></button>
-    <button class="btn ghost" data-c="newGame">New game<small>Start over from scratch</small></button></div>`);
+    <button class="btn ghost" data-c="newGame">Main menu<small>New game, or load another career</small></button></div>`);
   $('db').querySelector('.carl').onclick = e => { const b = e.target.closest('button'); if (b) $(b.dataset.c).click(); };
 };
 $('expG').onclick = async () => {
@@ -3695,15 +3879,132 @@ $('impG').onclick = () => {
     toast(`Welcome back – season ${G.season}, ${ME.name}`);
   };
 };
+
+// ---------- Hovedmeny, lagringsplasser og draft ----------
+const TEAM_LIST = League.TEAMS.map(t => ({ key: t.key, name: t.name, div: t.div }));
+function startCareer(g, slot) {
+  curSlot = slot; G = g; live = false; md = []; plan = null; m = null; phase = 'pre';
+  $('menu').hidden = true;
+  if (G.draft) { openDraft(); return; }
+  $('dft').hidden = true;
+  index(); setView('squad');
+}
+async function showMenu(page) {
+  $('menu').hidden = false; $('dft').hidden = true;
+  const ix = await loadIndex(), w = $('mnw');
+  const back = '<button class="mini mback" data-a="main">‹ Back</button>';
+  if (!page) {
+    w.innerHTML = `<div class="mtitle">Arena Manager</div><div class="msub">Season after season in the dark arenas</div>
+      <div class="mbtns"><button class="btn" data-a="new">New game</button><button class="btn ghost" data-a="load" ${ix.length ? '' : 'disabled'}>Load game</button></div>`;
+  } else if (page === 'load') {
+    w.innerHTML = `${back}<h2>Load game</h2><div class="slots">${[...Array(SLOTS)].map((_, i) => {
+      const x = ix.find(y => y.slot === i + 1);
+      return x ? `<div class="slot"><button class="slb" data-load="${x.slot}"><b>${esc(x.team || x.key)}</b><span>${x.draft ? 'Draft in progress' : `Division ${x.div} · season ${x.season} · ${x.played} matches played`}</span></button><button class="mini sld" data-del="${x.slot}" aria-label="Delete">Delete</button></div>`
+        : `<div class="slot empty"><span>Empty slot ${i + 1}</span></div>`;
+    }).join('')}</div>`;
+  } else if (page === 'new') {
+    const free = [...Array(SLOTS)].map((_, i) => i + 1).filter(n => !ix.some(x => x.slot === n));
+    w.innerHTML = `${back}<h2>Choose your team</h2><div class="hint">You always start in Division 3. Then you draft your squad.${free.length ? '' : ' All slots are full: you will be asked which career to replace.'}</div>
+      <div class="tpick">${TEAM_LIST.map(t => `<button data-team="${t.key}"><b>${esc(t.name)}</b><span>${t.key}</span></button>`).join('')}</div>`;
+  }
+  w.scrollTop = 0;
+}
+$('mnw').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.a === 'main') return showMenu();
+  if (b.dataset.a === 'new') return showMenu('new');
+  if (b.dataset.a === 'load') return showMenu('load');
+  if (b.dataset.load) { const n = +b.dataset.load, g = await loadGame(n); if (!g || !g.teams) { toast('That save could not be read.'); return; } League.renameLeague(g.teams, g.found || []); startCareer(g, n); return; }
+  if (b.dataset.del) {
+    const n = +b.dataset.del, x = readIndex().find(y => y.slot === n);
+    openPick(`Delete ${x ? x.team : 'this career'}? This cannot be undone.`, [{ v: 'no', t: 'Keep it' }, { v: 'yes', t: 'Delete' }], 'no', v => { if (v === 'yes') { deleteSlot(n); showMenu('load'); } });
+    return;
+  }
+  if (b.dataset.team) {
+    const key = b.dataset.team, ix = readIndex();
+    const free = [...Array(SLOTS)].map((_, i) => i + 1).filter(n => !ix.some(x => x.slot === n));
+    const go = n => startCareer(Draft.create(key, Math.floor(Math.random() * 1e9)), n);
+    if (free.length) go(free[0]);
+    else openPick('All slots are full. Replace which career?', ix.map(x => ({ v: String(x.slot), t: `${x.team} · S${x.season}` })), null, v => { if (v) go(+v); });
+  }
+});
+
+// Draft-skjermen
+let dTab = 'pool', dSort = 'rating', dRev = false, dSel = null, dBusy = false;
+const dRat = c => League.ability(c), dPot = c => Transfers.scoutPotential(c);
+function openDraft() { $('dft').hidden = false; dSel = null; $('dDet').classList.remove('open'); runDraftAI(); }
+function draftDone() {
+  Draft.finish(G, Transfers.value);
+  const me = G.teams.find(t => t.key === G.playerKey);
+  $('dft').hidden = true;
+  index(); saveGame(); setView('squad');
+  showEvent('good', `<div class="big" style="font-size:34px">Draft complete</div><h2>${esc(me.name)}</h2><p>Strength ${League.autoRating(me)} · ${me.creatures.length} creatures</p><p class="hint">${G.found.filter(c => c.free).length} undrafted creatures are now free agents in the Market.</p>`);
+}
+function runDraftAI() {
+  if (Draft.done(G)) { draftDone(); return; }
+  if (Draft.current(G) === G.playerKey) { dBusy = false; renderDraft(); saveGame(); return; }
+  dBusy = true;
+  const r = Draft.aiPick(G);
+  $('dTick').innerHTML = `<b>${esc(Season.teamOf(G, r.c.team).name)}</b> pick ${esc(r.c.name)} <span class="rlc">${elI(r.c.element, 12)}${RSHORT[r.c.roleKey]}</span> ${starStr(League.stars(dRat(r.c)))}`;
+  if (dSel === r.c.id) { dSel = null; $('dDet').classList.remove('open'); }
+  renderDraft();
+  setTimeout(runDraftAI, 260);
+}
+function renderDraft() {
+  const d = G.draft; if (!d) return;
+  const me = G.teams.find(t => t.key === G.playerKey), cnt = Draft.counts(me);
+  const myTurn = Draft.current(G) === G.playerKey;
+  $('dRnd').textContent = `Round ${Math.min(16, Draft.roundOf(G))} of 16 · pick ${d.n + 1} of ${16 * d.order.length}`;
+  $('dTurn').innerHTML = myTurn ? '<b class="you">Your pick</b>' : `${esc(Season.teamOf(G, Draft.current(G)).name)} is picking…`;
+  $('dTabs').innerHTML = [['pool', `Available (${d.pool.length})`], ['mine', `My picks (${me.creatures.length}/16)`]].map(([v, t]) => `<button data-t="${v}" class="${dTab === v ? 'on' : ''}">${t}</button>`).join('');
+  $('dCnt').innerHTML = Object.keys(Draft.TARGET).map(r => `<span class="${cnt[r] < Draft.MIN[r] ? 'lo' : ''}">${RSHORT[r]} <b>${cnt[r]}</b><small>/${Draft.TARGET[r]}</small></span>`).join('');
+  $('dAuto').disabled = !myTurn;
+  const list = dTab === 'pool' ? d.pool.slice() : me.creatures.slice();
+  const cmp = { name: (a, b) => a.name.localeCompare(b.name), role: (a, b) => ROLE_ORD[a.roleKey] - ROLE_ORD[b.roleKey] || dRat(b) - dRat(a),
+    rating: (a, b) => dRat(b) - dRat(a), age: (a, b) => a.age - b.age, pot: (a, b) => dPot(b) - dPot(a) }[dSort];
+  list.sort((a, b) => dRev ? cmp(b, a) : cmp(a, b));
+  const h = (k, t) => `<span data-ds="${k}" class="${dSort === k ? 'on' : ''}">${t}${dSort === k ? (dRev ? '▴' : '▾') : ''}</span>`;
+  const hd = `<div class="mr hd">${h('name', 'Name')}${h('role', 'Role')}${h('rating', 'Rat')}${h('age', 'Age')}${h('pot', 'Pot')}</div>`;
+  $('dList').innerHTML = hd + hd + list.map(c => `<div class="mr ${dSel === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="nmc">${coin(c, 22)}<span class="nmt">${esc(c.name)}</span></span>
+    <span class="rlc">${elI(c.element, 13)}${RSHORT[c.roleKey]}</span><span class="stars">${starStr(League.stars(dRat(c)))}</span><span>${c.age}</span><span class="stars pot">${starStr(League.stars(dPot(c)))}</span></div>`).join('');
+  if (dSel) showDraftInfo(dSel);
+}
+function showDraftInfo(id) {
+  const me = G.teams.find(t => t.key === G.playerKey);
+  const c = G.draft.pool.find(x => x.id === id) || me.creatures.find(x => x.id === id); if (!c) return;
+  dSel = id;
+  const all = Object.assign({}, c.stats, c.mental), mine = me.creatures.includes(c), myTurn = Draft.current(G) === G.playerKey;
+  $('dDet').innerHTML = `<button class="x" id="dX" aria-label="Close">×</button><div class="ddi">
+    <div class="ddl">${por(c, 104, true)}<h2>${esc(c.name)}</h2><div class="hint">${esc(spName(c))} · ${RSHORT[c.roleKey]} · ${ELN[c.element]} · age ${c.age}</div>
+      <div class="rel"><span>Rating</span><span>${starStr(League.stars(dRat(c)))}</span><span>Potential</span><span>${starStr(League.stars(dPot(c)))} <small>(scout)</small></span></div></div>
+    <div class="ddr"><div class="stats">${Object.keys(STATN).map(k => `<span>${STATN[k]}</span><span><i style="width:${all[k] * 5}%"></i></span><span>${all[k]}</span>`).join('')}</div>
+      ${mine ? '<p class="hint">In your squad</p>' : `<button class="btn" id="dPick" ${myTurn ? '' : 'disabled'}>${myTurn ? 'Draft ' + esc(c.name) : 'Wait for your turn'}</button>`}</div></div>`;
+  $('dDet').classList.add('open');
+  $('dX').onclick = () => { dSel = null; $('dDet').classList.remove('open'); renderDraft(); };
+  if ($('dPick')) $('dPick').onclick = () => {
+    if (dBusy) return;
+    const r = Draft.pick(G, G.playerKey, id); if (!r.ok) { toast(r.msg); return; }
+    dSel = null; $('dDet').classList.remove('open');
+    $('dTick').innerHTML = `<b>You</b> pick ${esc(r.c.name)}`;
+    runDraftAI();
+  };
+  document.querySelectorAll('#dList .mr.sel').forEach(r => r.classList.remove('sel'));
+  const row = document.querySelector(`#dList .mr[data-id="${id}"]`); if (row) row.classList.add('sel');
+}
+$('dList').addEventListener('click', e => {
+  const h = e.target.closest('.mr.hd [data-ds]');
+  if (h) { if (dSort === h.dataset.ds) dRev = !dRev; else { dSort = h.dataset.ds; dRev = false; } renderDraft(); return; }
+  const r = e.target.closest('.mr[data-id]'); if (r) showDraftInfo(r.dataset.id);
+});
+$('dTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dTab = b.dataset.t; dSel = null; $('dDet').classList.remove('open'); renderDraft(); } });
+$('dAuto').onclick = () => openPick('Let your assistant draft the rest of your squad?', [{ v: 'no', t: 'No, I pick' }, { v: 'yes', t: 'Auto-pick the rest' }], 'no', v => {
+  if (v !== 'yes') return; Draft.autoRest(G); draftDone(); });
 (async () => {
   $('loading').hidden = false;
   await initStore();
-  G = await loadGame();
-  if (!G || !G.teams) G = Season.newGame('ASH');
-  else if (League.renameLeague(G.teams, G.found || [])) saveGame();
-  index();
+  await loadIndex();
   $('loading').hidden = true;
-  setView('squad');
+  showMenu();
 })();
 }
 </script>
