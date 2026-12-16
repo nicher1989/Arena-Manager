@@ -292,13 +292,35 @@ th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:40
 #evd .box{cursor:pointer;text-align:center;border-width:4px}
 #evd .box.good{border-color:var(--home)}#evd .box.bad{border-color:var(--away)}#evd .box.neu{border-color:var(--acc)}
 .big{font:700 48px var(--df);line-height:1.05;margin:4px 0;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
-.bad .big{background:linear-gradient(100deg,#8a2a1a,#ff9a7a 40%,#b8432a 60%,#ffc4a8 75%,#8a2a1a)}
+.bad .big{background-image:linear-gradient(100deg,#8a2a1a,#ff9a7a 40%,#b8432a 60%,#ffc4a8 75%,#8a2a1a)}
 #evd h2{padding:0;font:700 20px "Barlow Condensed",sans-serif;color:var(--ink);margin:6px 0}
 #evd p{margin:6px 0;font-size:19px}
 .tap{color:var(--dim);font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-top:12px;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 .proto{font-size:14px;color:var(--dim);margin-top:10px}
 #pkd{z-index:70}
+/* v19: kolonnevise lister, livsbar, leder gnistrer */
+.cf>.alt{background:var(--alt)!important}
+.cf>.trr:not(.alt),.cf>.mr:not(.hd):not(.alt):not(.sel){background:#0a0706!important}
+.cf>.mr.sel{background:var(--panel2)!important}
+@keyframes glint{0%,100%{filter:drop-shadow(0 0 2px #ffd89055)}50%{filter:drop-shadow(0 0 7px #ffd890) drop-shadow(0 0 14px #ffb06099)}}
+@keyframes shine{0%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+#vArena.ldh .ban.home,#vArena.lda .ban.away{animation:glint 1.1s ease-in-out infinite;position:relative}
+#vArena.ldh .ban.home span,#vArena.lda .ban.away span{background-image:linear-gradient(105deg,transparent 35%,#fff9 50%,transparent 65%);background-size:260% 100%;background-repeat:no-repeat;animation:shine 1.6s linear infinite}
+#vArena.ldh .ban.home::before,#vArena.ldh .ban.home::after,#vArena.lda .ban.away::before,#vArena.lda .ban.away::after{content:"✦";position:absolute;top:-7px;font-size:11px;color:#ffe9b0;text-shadow:0 0 6px #ffb060;animation:twk 1.3s ease-in-out infinite;pointer-events:none}
+#vArena.ldh .ban.home::before,#vArena.lda .ban.away::before{left:12%}
+#vArena.ldh .ban.home::after,#vArena.lda .ban.away::after{right:12%;top:auto;bottom:-7px;animation-delay:.65s}
+#vArena.ldh #hN,#vArena.lda #aN{animation:glint 1.1s ease-in-out infinite;color:#ffe9c4}
+@media (prefers-reduced-motion:reduce){#vArena .ban,#vArena .ban span,#vArena .ban::before,#vArena .ban::after,#hN,#aN{animation:none!important}}
+@media (orientation:landscape) and (min-width:640px){
+  #board.ls .cb{flex-direction:column;align-items:stretch;gap:1px}
+  #board.ls .cb .rl{justify-content:center}
+  #board.ls .bars{width:100%}
+  #board.ls .bar{height:7px;border-radius:2px;box-shadow:0 0 0 1px #000a}#board.ls .bar i{border-radius:2px}
+  #board.ls .bar.en{height:3px;margin-top:1px}
+  .filters .sortc{display:none!important}
+}
 </style>
 <div id="vines" aria-hidden="true"></div><div id="deco" aria-hidden="true"></div>
 <style>
@@ -913,10 +935,11 @@ body{font:500 17px/1.2 "Barlow Condensed",system-ui,sans-serif;background:var(--
   .st2 table{font-size:14px}.st2 td,.st2 th{padding:1px 3px}
   .dlg .box:has(.stw){width:min(900px,calc(100vw - 50px))}
   /* Hendelser (etter kamp, sesongslutt): to spalter */
-  #evd .box{width:min(820px,calc(100vw - 60px));column-count:2;column-gap:28px;padding:10px 18px}
-  #evd .box>.big,#evd .box>h2,#evd .box>.tap{column-span:all}
-  #evd .box>*{break-inside:avoid}
+  #evd .box{width:min(820px,calc(100vw - 60px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start;padding:10px 18px;max-height:94dvh}
+  #evd .box>*{grid-column:1/-1}
+  #evd .box>.evl{grid-column:1}#evd .box>.evr{grid-column:2}
   #evd .box .big{margin-bottom:2px}
+  #evd .evl>:first-child,#evd .evr>:first-child{margin-top:4px}
   /* Eksport/import: lavere tekstfelt */
   .sv-t{min-height:90px;height:90px}
   .r.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
@@ -2393,7 +2416,7 @@ const Transfers = (() => {
     const used = L.usedNamesOf(st.teams); st.found.forEach(c => used.add(c.name));
     const div = me(st).div;
     const q = { 3: -0.9, 2: -0.1, 1: 0.7 }[div];
-    st.found = st.found.filter(c => c.free); // frie agenter blir værende
+    st.found = []; // speideren er hjemme: gamle funn og frie agenter fra draften forsvinner
     for (let i = 0; i < 3; i++) {
       const role = L.ROLES[Math.floor(rng() * L.ROLES.length)];
       const c = L.makeCreature(rng, role, Math.floor(rng() * 4), q, used, 'W-' + (st.wildId++), [17, 23]);
@@ -2418,6 +2441,12 @@ const Transfers = (() => {
     log(st, `Signed ${c.name} for ${fee} gold`);
     return { ok: true, msg: `${c.name} joins your squad.` };
   }
+  // Frie agenter etter draften blir bare i FREE_DAYS kampdager
+  const FREE_DAYS = 5;
+  function tickFree(st) {
+    for (const c of st.found) if (c.free) c.freeLeft = (c.freeLeft == null ? FREE_DAYS : c.freeLeft) - 1;
+    st.found = st.found.filter(c => !c.free || c.freeLeft > 0);
+  }
   function dismissWild(st, id) { st.found = st.found.filter(x => x.id !== id); }
 
   // ---------- Etter hver runde og sesong ----------
@@ -2425,6 +2454,7 @@ const Transfers = (() => {
     const won = (result.h === st.playerKey) === (result.rh > result.ra);
     const div = me(st).div, prize = won ? WIN_PRIZE[div] : 0;
     st.gold += prize;
+    tickFree(st);
     const back = advanceExpedition(st);
     refreshMarket(st);
     const before = st.bids.length; generateBids(st);
@@ -2534,7 +2564,7 @@ const Draft = (() => {
     if (!done(st)) return false;
     const fa = st.draft.pool;
     st.found = (st.found || []).filter(c => !c.free);
-    for (const c of fa) { c.free = 1; c.team = 'WILD'; c.fee = round5((value ? value(c) : 40) * 0.6); st.found.push(c); }
+    for (const c of fa) { c.free = 1; c.freeLeft = 5; c.team = 'WILD'; c.fee = round5((value ? value(c) : 40) * 0.6); st.found.push(c); }
     st.draftLog = st.draft.log; st.drafted = 1;
     delete st.draft;
     return true;
@@ -2560,7 +2590,8 @@ const MAXCOND = 100;
 // ---------- Liga og stall ----------
 let G = null, ME = null, CR = {}, aiLevel = 1, view = 'squad', leagueDiv = 3;
 let md = [], plan = null;                            // kamptropp (8) og oppstilling for neste kamp
-let sortBy = 'status', roleFilter = 'all';
+const ROLE_ORD = { warrior: 0, guardian: 1, archer: 2, mage: 3, healer: 4 };
+let sortBy = 'status', sortRev = false, roleFilter = 'all';
 // Valgene dine (kamptropp og oppstilling) lagres i G før alt annet leses på nytt
 let live = false, startPlan = null;
 function syncG() { G.md = md.slice(); G.plan = plan ? JSON.parse(JSON.stringify(plan)) : null; G.aiLevel = aiLevel; }
@@ -2766,6 +2797,18 @@ const FILTERHTML = (v, t) => v === 'all' ? t : ricon(v) + t;
 const LX = [['angrep','Atk'],['forsvar','Def'],['bue','Arc'],['magi','Mag'],['fart','Spd'],['utholdenhet','Sta'],['helbredelse','Hea'],['beslutninger','Dec']];
 const statOf = (c, k) => (c.stats && c.stats[k] != null ? c.stats[k] : (c.mental || {})[k]) || 0;
 const SORTS = [['status','Squad'],['rating','Rating'],['cond','Cond.'],['age','Age']];
+// To kolonner som leses nedover: første kolonne fylles før den andre (som i stallen)
+function colFlow(L, on = true) {
+  if (!L) return;
+  if (!on) { L.style.gridAutoFlow = ''; L.style.gridTemplateRows = ''; return; }
+  const kids = [...L.children], isH = k => k.classList.contains('hd') || k.classList.contains('trh');
+  const hds = kids.filter(isH), rows = kids.filter(k => !isH(k));
+  const half = Math.ceil(rows.length / 2), c1 = rows.slice(0, half), c2 = rows.slice(half);
+  [c1, c2].forEach(c => c.forEach((r, i) => r.classList.toggle('alt', i % 2 === 1)));
+  L.replaceChildren(...hds.slice(0, 1), ...c1, ...hds.slice(1, 2), ...c2);
+  L.classList.add('cf');
+  L.style.gridAutoFlow = 'column'; L.style.gridTemplateRows = `repeat(${half + (hds.length ? 1 : 0)}, min-content)`;
+}
 // Små merker etter navnet: i form etter MOTM, nylig forbedret, hviler
 function marks(c) {
   const rest = trPlan().rest.includes(c.id);
@@ -2797,6 +2840,7 @@ function openTraining() {
     ${W ? '' : hdr}
     <div class="trl">${W ? hdr + hdr : ''}${ME.creatures.slice().sort((a, b) => b.condition - a.condition || a.name.localeCompare(b.name)).map(row).join('')}</div>
     <div class="acts"><button class="mini" id="trAll">All train</button><button class="mini" id="trTired">Rest <span class="lf">the </span>tired<span class="lf"> (&lt;80%)</span></button></div></div>`);
+  colFlow($('db').querySelector('.trl'), W);
   const save = () => {
     // Behold rulleposisjonen når vinduet tegnes på nytt
     const sc = [...$('dlg').querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => [e.id || e.className, e.scrollTop]);
@@ -2826,17 +2870,17 @@ function renderSquad() {
   if (o) $('nextTxt').innerHTML = `<small><span class="lf">Matchday </span>${G.round + 1}/${Season.ROUNDS} · ${fx.home ? 'home' : 'away'}</small>
     <span class="vs">vs <b>${esc(o.name)}</b></span><small><span class="lf">Strength </span><span style="color:var(--home)">${myRating()}</span> – <span style="color:var(--away)">${League.autoRating(o)}</span></small>`;
   $('filters').innerHTML = FILTERS.map(([v, t]) => `<button data-f="${v}" class="${roleFilter === v ? 'on' : ''}">${FILTERHTML(v, t)}</button>`).join('') +
-    '<span class="lab">Sort</span>' + SORTS.map(([v, t]) => `<button data-s="${v}" class="${sortBy === v ? 'on' : ''}">${t}</button>`).join('') +
-    `<button class="sortc" data-cyc="1">Sort <b>${(SORTS.find(x => x[0] === sortBy) || SORTS[0])[1]}</b></button>`;
+    '<span class="lab">Sort</span>' + SORTS.map(([v, t]) => `<button data-s="${v}" class="${sortBy === v ? 'on' : ''}">${t}</button>`).join('');
   const ord = { S: 0, B: 1, R: 2 };
   let list = ME.creatures.filter(c => paneMode() || roleFilter === 'all' || c.roleKey === roleFilter);
   const rating = c => League.ability(c);
-  list.sort((a, b) => sortBy.startsWith('x:') ? statOf(b, sortBy.slice(2)) - statOf(a, sortBy.slice(2)) || rating(b) - rating(a) :
+  const sq = (a, b) => sortBy === 'name' ? a.name.localeCompare(b.name) : sortBy === 'role' ? ROLE_ORD[a.roleKey] - ROLE_ORD[b.roleKey] || rating(b) - rating(a) : sortBy.startsWith('x:') ? statOf(b, sortBy.slice(2)) - statOf(a, sortBy.slice(2)) || rating(b) - rating(a) :
     sortBy === 'games' ? (b.gamesS || 0) - (a.gamesS || 0) : sortBy === 'rating' ? rating(b) - rating(a) : sortBy === 'cond' ? b.condition - a.condition :
-    sortBy === 'age' ? a.age - b.age : (ord[statusOf(a.id)] - ord[statusOf(b.id)]) || ROLES.indexOf(a.roleKey) - ROLES.indexOf(b.roleKey) || rating(b) - rating(a));
+    sortBy === 'age' ? a.age - b.age : (ord[statusOf(a.id)] - ord[statusOf(b.id)]) || ROLES.indexOf(a.roleKey) - ROLES.indexOf(b.roleKey) || rating(b) - rating(a);
+  list.sort((a, b) => sortRev ? sq(b, a) : sq(a, b));
   const st = { S: 'ST', B: 'SUB', R: 'RES' };
-  const hs = (k, t, cl) => `<span data-s="${k}" class="${cl || ''}${sortBy === k ? ' on' : ''}">${t}${sortBy === k ? '▾' : ''}</span>`;
-  $('list').innerHTML = `<div class="r hd">${hs('status', '')}<span>Name</span><span>Role</span>${hs('rating', 'Rat')}${hs('cond', 'Con')}${hs('age', 'Age')}</div>` +
+  const hs = (k, t, cl) => `<span data-s="${k}" class="${cl || ''}${sortBy === k ? ' on' : ''}">${t}${sortBy === k ? (sortRev ? '▴' : '▾') : ''}</span>`;
+  $('list').innerHTML = `<div class="r hd">${hs('status', sortBy === 'status' ? '' : '⇅')}${hs('name', 'Name')}${hs('role', 'Role')}${hs('rating', 'Rat')}${hs('cond', 'Con')}${hs('age', 'Age')}</div>` +
     list.map(c => {
       const s = statusOf(c.id), cd = c.condition;
       return `<div class="r" data-id="${c.id}"><span class="st ${s}">${st[s]}</span>
@@ -2857,12 +2901,11 @@ function renderSquad() {
   if (paneMode() && selId) { if (CR[selId] && CR[selId].team === ME.key) openInfo(selId); else closePane(); }
 }
 $('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.f) roleFilter = b.dataset.f; if (b.dataset.s) sortBy = b.dataset.s;
-  if (b.dataset.cyc) { const i = SORTS.findIndex(x => x[0] === sortBy); sortBy = SORTS[(i + 1) % SORTS.length][0]; }
+  if (b.dataset.f) roleFilter = b.dataset.f; if (b.dataset.s) { sortBy = b.dataset.s; sortRev = false; }
   renderSquad(); });
 // Hold og dra i stallisten: slipp på en annen skapning for å bytte status
 let rs = null, rdrag = null;
-$('list').addEventListener('click', e => { const h = e.target.closest('.r.hd [data-s]'); if (h) { sortBy = h.dataset.s; renderSquad(); } });
+$('list').addEventListener('click', e => { const h = e.target.closest('.r.hd [data-s]'); if (h) { if (sortBy === h.dataset.s) sortRev = !sortRev; else { sortBy = h.dataset.s; sortRev = false; } renderSquad(); } });
 $('list').addEventListener('pointerdown', e => {
   const r = e.target.closest('.r[data-id]'); if (!r) return;
   rs = { x: e.clientX, y: e.clientY, r, ready: false, moved: false };
@@ -3025,14 +3068,18 @@ function renderHead() {
   const ph = r ? r.points.home : 0, pa = r ? r.points.away : 0;
   $('ph').textContent = ph; $('pa').textContent = pa;
   const a = Math.max(0, ph), b = Math.max(0, pa);
-  const pct = a + b ? 50 + (a - b) / (a + b) * 50 : 50;
+  // Forsterket utslag: små ledelser vises tydelig, store ledelser flater ut
+  const x = a + b ? (a - b) / (a + b) : 0;
+  const pct = x ? 50 + Math.sign(x) * Math.min(46, 9 + Math.pow(Math.abs(x), .5) * 40) : 50;
   $('tug').style.width = pct + '%'; $('spk').style.left = pct + '%';
   const d = Math.abs(pct - 50), live = phase === 'play';
   // Blink bare ved store poenghopp (f.eks. KO eller krit), ikke ved hver handling
   const dh = renderHead.last ? ph - renderHead.last[0] : 0, da = renderHead.last ? pa - renderHead.last[1] : 0;
   const sg = live && Math.max(dh, da) >= 18 ? (dh > da ? ' surge-h' : ' surge-a') : '';
   renderHead.last = [ph, pa];
-  $('ptsw').className = 'pts' + (live ? ' live' : '') + (a === b ? '' : a > b ? ' lh' : ' la') + (live && d < 6 ? ' clash' : '') + sg;
+  $('ptsw').className = 'pts' + (live ? ' live' : '') + (a === b ? '' : a > b ? ' lh' : ' la') + (live && d < 14 ? ' clash' : '') + sg;
+  const ld = phase === 'play' && a !== b ? (a > b ? 'lh' : 'la') : '';
+  $('vArena').classList.toggle('ldh', ld === 'lh'); $('vArena').classList.toggle('lda', ld === 'la');
   clearTimeout(renderHead.st); if (sg) renderHead.st = setTimeout(() => $('ptsw').classList.remove('surge-h', 'surge-a'), 260);
   const main = $('main');
   main.hidden = phase === 'play';
@@ -3155,6 +3202,7 @@ let pickCb = null;
 function openPick(title, opts, cur, cb) {
   $('pkh').textContent = title;
   $('pkl').innerHTML = opts.map((o, i) => `<button data-i="${i}" class="${o.v === cur ? 'on' : ''} ${o.cr ? 'pc' : ''}" ${o.dis ? 'disabled' : ''}>${o.cr ? pickCr(o.cr) : `<span>${esc(o.t)}</span>`}${o.note ? `<small>${esc(o.note)}</small>` : ''}</button>`).join('');
+  colFlow($('pkl'), wideMQ.matches);
   pickCb = i => cb(opts[i].v);
   $('pkd').hidden = false;
 }
@@ -3338,7 +3386,6 @@ function openOffer(id) {
 
 // ---------- Markedsvisning ----------
 let mTab = 'sale', mSort = 'price', mRole = 'all', mRev = false;
-const ROLE_ORD = { warrior: 0, guardian: 1, archer: 2, mage: 3, healer: 4 };
 function renderMarket() {
   const nb = G.bids.length;
   $('mTabs').innerHTML = [['sale', 'For sale'], ['scout', 'Scouting'], ['offers', `Offers${nb ? ' (' + nb + ')' : ''}`]].map(([v, t]) => `<button data-t="${v}" class="${mTab === v ? 'on' : ''}">${t}</button>`).join('');
@@ -3364,12 +3411,15 @@ function renderMarket() {
       items.map(({ x, c }) => `<div class="mr" data-id="${c.id}"><span class="nmc">${coin(c, 22)}<span class="nmt">${esc(c.name)}</span></span>
         <span class="rlc">${elI(c.element, 13)}${RSHORT[c.roleKey]}</span><span class="stars">${starStr(League.stars(League.ability(c)))}</span><span>${c.age}</span>
         <span>${esc(x.team)}<small>${Season.teamOf(G, x.team).div}</small></span><span class="${x.ask > G.gold ? 'dear' : ''}">${x.ask}</span></div>`).join('');
+    colFlow($('mList'), wideMQ.matches);
   }
   if (mTab === 'scout') {
     const e = G.expedition;
     $('regions').innerHTML = Transfers.REGIONS.map(r => `<button data-r="${r.key}" ${e ? 'disabled' : ''}>${elI(r.element, 16)}${r.name}<small>${ELN[r.element]} · ${r.cost} gold</small></button>`).join('');
     const rg = e && Transfers.REGIONS.find(r => r.key === e.region);
-    $('expStatus').textContent = e ? `Your scout is exploring ${rg.name}. Back in ${e.left} matchday${e.left > 1 ? 's' : ''}.` : G.found.length ? 'Your scout found these. Sign them before the next expedition returns.' : 'Send your scout to a region. They return after 3 matchdays with 3 wild creatures of that element.';
+    const fr = G.found.filter(c => c.free), fl = fr.length ? Math.min(...fr.map(c => c.freeLeft == null ? 5 : c.freeLeft)) : 0;
+    const frT = fr.length ? ` ${fr.length} undrafted free agents leave in ${fl} matchday${fl > 1 ? 's' : ''}${e ? ', or when your scout returns' : ''}.` : '';
+    $('expStatus').textContent = (e ? `Your scout is exploring ${rg.name}. Back in ${e.left} matchday${e.left > 1 ? 's' : ''}.` : G.found.length ? 'Your scout found these. Sign them before the next expedition returns.' : 'Send your scout to a region. They return after 3 matchdays with 3 wild creatures of that element.') + frT;
     $('found').innerHTML = G.found.map(c => `<div class="mr" data-id="${c.id}"><span class="nmc">${coin(c, 22)}<span class="nmt">${esc(c.name)}</span></span>
       <span class="rlc">${elI(c.element, 13)}${RSHORT[c.roleKey]}</span><span class="stars">${starStr(League.stars(League.ability(c)))}</span><span>${c.age}</span><span class="stars">${starStr(League.stars(Transfers.scoutPotential(c)))}</span><span>${c.fee}</span></div>`).join('');
     $('found').hidden = !G.found.length;
@@ -3675,10 +3725,10 @@ function koDialog(ev, cb) {
   const card = id => { const v = U(id), a = U(ev.actor), sd = v.side;
     return `<div class="kor ${sd}"><span class="kb">${esc(m.sides[sd].name)}</span><div class="kn">${por(v, 56)}<b>${esc(v.name)}</b><em>KO</em></div>
       <small>${a === v ? 'succumbs to the flames' : `knocked out by ${esc(a.name)} (${esc(m.sides[a.side].short)})`}</small></div>`; };
-  showEvent(kind, `<div class="big">${theirs && !ours ? 'Knockout!' : ours && !theirs ? 'Fighter down' : 'Double KO'}</div>${ev.ko.map(card).join('')}
-    <p>${ours ? 'Out for the rest of the round. Returns with half life after the break.' : 'The opponent is one down for the rest of the round.'}</p>
+  showEvent(kind, `<div class="big">${theirs && !ours ? 'Knockout!' : ours && !theirs ? 'Fighter down' : 'Double KO'}</div><div class="evl">${ev.ko.map(card).join('')}</div>
+    <div class="evr"><p>${ours ? 'Out for the rest of the round. Returns with half life after the break.' : 'The opponent is one down for the rest of the round.'}</p>
     <p>In the arena: ${tn('home')} ${Engine.alive(m, 'home').length} – ${Engine.alive(m, 'away').length} ${tn('away')}</p>
-    <p class="hint">Points ${r.points.home}–${r.points.away} · action ${r.actions}/${m.cfg.actionsPerRound}</p>`, cb);
+    <p class="hint">Points ${r.points.home}–${r.points.away} · action ${r.actions}/${m.cfg.actionsPerRound}</p></div>`, cb);
 }
 function tick() {
   clearTimeout(timer);
@@ -3701,7 +3751,7 @@ function roundDone() {
   const won = r.winner === 'home';
   const wn = m.sides[r.winner].name;
   const kos = [];
-  for (const ev of m.cur.log) if (ev.ko) for (const id of ev.ko) kos.push({ side: U(id).side, txt: koText(ev, id) });
+  for (const ev of m.cur.log) if (ev.ko) for (const id of ev.ko) kos.push({ side: U(ev.actor) === U(id) ? U(id).side : U(ev.actor).side, txt: koText(ev, id) });
   addLine(`Round ${r.n} to ${wn}. Points ${r.points.home}–${r.points.away}, KO ${r.kos.home}–${r.kos.away}.`, 'big');
   const koList = kos.length ? kos.map(k => `<p class="kol ${k.side}"><b>${esc(m.sides[k.side].short)}</b> ${esc(k.txt)}</p>`).join('') : '<p class="hint">No knockouts this round.</p>';
   if (!m.over) Engine.aiPlan(m, 'away', aiLevel);
@@ -3711,7 +3761,7 @@ function roundDone() {
   // Teksten bygges nå: kampen kan være avsluttet (m = null) før meldingen vises
   const evHtml = `<div class="big">${won ? 'Round won' : 'Round lost'}</div>
     <h2>Round ${r.n} to ${esc(wn)}${r.wipe ? ' (whole team knocked out)' : ''}</h2>
-    <p>Points ${r.points.home}–${r.points.away} · rounds ${m.roundWins.home}–${m.roundWins.away}</p>${koList}`;
+    <div class="evl"><p>Points ${r.points.home}–${r.points.away}</p><p>Rounds ${m.roundWins.home}–${m.roundWins.away}</p></div><div class="evr">${koList}</div>`;
   const isOver = m.over, mm = m;
   setTimeout(() => { if (m === mm) showEvent(won ? 'good' : 'bad', evHtml, isOver ? matchDone : null); }, 850);
 }
@@ -3721,8 +3771,8 @@ function matchDone() {
   addLine(w ? `Victory! ${ME.name} win ${m.roundWins.home}–${m.roundWins.away}.` : `Defeat. ${m.sides.away.name} win ${m.roundWins.away}–${m.roundWins.home}.`, 'big');
   showEvent(w ? 'good' : 'bad', `<div class="big">${w ? 'Victory!' : 'Defeat'}</div>
     <h2>${esc(ME.key)} ${m.roundWins.home} – ${m.roundWins.away} ${esc(m.sides.away.short)}</h2>
-    <p>${w ? 'The Order is pleased. For now.' : 'It will be a long night in the guild hall.'}</p>
-    <p class="hint">Check the stats, or press Continue to return to your squad.</p>`, null);
+    <div class="evl"><p>${w ? 'The Order is pleased. For now.' : 'It will be a long night in the guild hall.'}</p></div>
+    <div class="evr"><p class="hint">Check the stats, or press Continue to return to your squad.</p></div>`, null);
 }
 
 // Etter kampen: resten av runden simuleres, kondisjon oppdateres, lagres
@@ -3745,12 +3795,14 @@ function afterMatch(sim) {
     const parts = [mo.dmg ? `${mo.dmg} damage` : '', mo.heal ? `${mo.heal} healed` : '', mo.ko ? `${mo.ko} KO` : ''].filter(Boolean).join(' · ');
     postHTML += `<div class="motm ${ours ? 'home' : 'away'}"><span class="kb">Man of the match · ${esc(Season.teamOf(G, mo.team).short)}</span>
       <div class="kn">${mc ? por(mc, 56) : ''}<b>${esc(mo.name)}</b></div><small>${parts}${ours ? ` · in form for ${Training.FORM_GAMES} matches` : ''}</small></div>`; }
-  if (lp.ups) postHTML += `<p class="trres"><b>Training:</b> ${lp.ups.length ? lp.ups.map(u => `${esc(u.name)} +1 ${STATN[u.stat]}`).join(', ') : 'no breakthroughs this time'}</p>`;
+  let trHTML = '';
+  if (lp.ups) trHTML = `<p class="trres"><b>Training:</b> ${lp.ups.length ? lp.ups.map(u => `${esc(u.name)} +1 ${STATN[u.stat]}`).join(', ') : 'no breakthroughs this time'}</p>`;
   setView('squad');
   showEvent(w ? 'good' : 'bad', `<div class="big" style="font-size:40px">Matchday ${G.round}</div>
     <h2>${w ? 'Won' : 'Lost'} ${scoreFor(res)} vs ${esc(Season.teamOf(G, res.h === ME.key ? res.a : res.h).name)}</h2>
-    <p>You are <b style="font-weight:400;color:var(--acc)">#${pos}</b> in Division ${d}</p>${postHTML}${others.map(line).join('')}
-    ${tr.prize ? `<p style="color:var(--acc)">+${tr.prize} gold for the win</p>` : ''}${tr.scoutBack ? `<p style="color:var(--home)">Your scout is back from ${tr.scoutBack.name}! See Market.</p>` : ''}${tr.newBids > 0 ? `<p style="color:var(--home)">${tr.newBids} new offer${tr.newBids > 1 ? 's' : ''} for your creatures. See Market.</p>` : ''}`,
+    <div class="evl"><p>You are <b style="font-weight:400;color:var(--acc)">#${pos}</b> in Division ${d}</p>${postHTML}</div>
+    <div class="evr">${trHTML}${others.map(line).join('')}
+    ${tr.prize ? `<p style="color:var(--acc)">+${tr.prize} gold for the win</p>` : ''}${tr.scoutBack ? `<p style="color:var(--home)">Your scout is back from ${tr.scoutBack.name}! See Market.</p>` : ''}${tr.newBids > 0 ? `<p style="color:var(--home)">${tr.newBids} new offer${tr.newBids > 1 ? 's' : ''} for your creatures. See Market.</p>` : ''}</div>`,
     Season.seasonOver(G) ? seasonEnd : null);
 }
 
@@ -3771,9 +3823,9 @@ function seasonEnd() {
   const up = d > 1 && pos <= Season.UP, down = d < 3 && pos > 8 - Season.DOWN, champ = d === 1 && pos === 1;
   const msg = champ ? 'Champions of Division 1. The Crown is yours!' : up ? `Promoted to Division ${d - 1}!` : down ? `Relegated to Division ${d + 1}.` : `You stay in Division ${d}.`;
   showEvent(champ || up ? 'good' : down ? 'bad' : 'neu', `<div class="big" style="font-size:40px">Season ${G.season} over</div>
-    <h2>You finished #${pos} in Division ${d}</h2><p>${msg}</p>
-    <p style="color:var(--acc)">Season prize: ${Transfers.seasonPrize(G, d, pos)} gold</p>
-    <p class="hint">Creatures age, develop and some retire. Young talents join the squads.</p>`, () => {
+    <h2>You finished #${pos} in Division ${d}</h2><div class="evl"><p>${msg}</p>
+    <p style="color:var(--acc)">Season prize: ${Transfers.seasonPrize(G, d, pos)} gold</p></div>
+    <div class="evr"><p class="hint">Creatures age, develop and some retire. Young talents join the squads.</p></div>`, () => {
     syncG();
     const sum = Season.endSeason(G); Transfers.afterSeason(G);
     md = G.md || []; plan = null; m = null; phase = 'pre';
@@ -3782,7 +3834,7 @@ function seasonEnd() {
     const list = (t, f) => { const x = L.filter(f); return x.length ? `<p style="font-size:17px"><b style="font-weight:400;color:var(--dim)">${t}:</b> ${x.map(e => esc(e.name) + (e.d ? ` (${e.d > 0 ? '+' : ''}${e.d})` : e.type === 'youth' || e.type === 'retire' ? ` (${e.age})` : '')).join(', ')}</p>` : ''; };
     showEvent('neu', `<div class="big" style="font-size:40px">Season ${G.season}</div>
       <h2>Division ${ME.div}</h2>
-      ${awardsHTML(sum.awards)}${list('Improved', e => e.type === 'up')}${list('Declined', e => e.type === 'down')}${list('Retired', e => e.type === 'retire')}${list('New talents', e => e.type === 'youth')}`, () => setView('squad'));
+      <div class="evl">${awardsHTML(sum.awards) || '<p class="hint">No awards this season.</p>'}</div><div class="evr">${list('Improved', e => e.type === 'up')}${list('Declined', e => e.type === 'down')}${list('Retired', e => e.type === 'retire')}${list('New talents', e => e.type === 'youth')}</div>`, () => setView('squad'));
   });
 }
 
@@ -3955,6 +4007,7 @@ async function showMenu(page) {
     w.innerHTML = `${back}<h2>Choose your team</h2><div class="hint">You always start in Division 3. Then you draft your squad.${free.length ? '' : ' All slots are full: you will be asked which career to replace.'}</div>
       <div class="tpick">${TEAM_LIST.map(t => `<button data-team="${t.key}"><b>${esc(t.name)}</b><span>${t.key}</span></button>`).join('')}</div>`;
   }
+  colFlow(w.querySelector('.tpick'));
   w.scrollTop = 0;
 }
 $('mnw').addEventListener('click', async e => {
@@ -3986,7 +4039,7 @@ function draftDone() {
   const me = G.teams.find(t => t.key === G.playerKey);
   $('dft').hidden = true;
   index(); saveGame(); setView('squad');
-  showEvent('good', `<div class="big" style="font-size:34px">Draft complete</div><h2>${esc(me.name)}</h2><p>Strength ${League.autoRating(me)} · ${me.creatures.length} creatures</p><p class="hint">${G.found.filter(c => c.free).length} undrafted creatures are now free agents in the Market.</p>`);
+  showEvent('good', `<div class="big" style="font-size:34px">Draft complete</div><h2>${esc(me.name)}</h2><p>Strength ${League.autoRating(me)} · ${me.creatures.length} creatures</p><p class="hint">${G.found.filter(c => c.free).length} undrafted creatures are now free agents in the Market (Scouting). They leave after 5 matchdays, or when your scout returns.</p>`);
 }
 function runDraftAI() {
   if (Draft.done(G)) { draftDone(); return; }
@@ -4015,6 +4068,7 @@ function renderDraft() {
   const hd = `<div class="mr hd">${h('name', 'Name')}${h('role', 'Role')}${h('rating', 'Rat')}${h('age', 'Age')}${h('pot', 'Pot')}</div>`;
   $('dList').innerHTML = hd + hd + list.map(c => `<div class="mr ${dSel === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="nmc">${coin(c, 22)}<span class="nmt">${esc(c.name)}</span></span>
     <span class="rlc">${elI(c.element, 13)}${RSHORT[c.roleKey]}</span><span class="stars">${starStr(League.stars(dRat(c)))}</span><span>${c.age}</span><span class="stars pot">${starStr(League.stars(dPot(c)))}</span></div>`).join('');
+  colFlow($('dList'));
   if (dSel) showDraftInfo(dSel);
 }
 function showDraftInfo(id) {
