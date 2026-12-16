@@ -617,6 +617,8 @@ body{font:500 17px/1.2 "Barlow Condensed",system-ui,sans-serif;background:var(--
 
 
 .filters .sortc{display:none}
+.x{font-size:40px!important;min-width:52px!important;min-height:52px!important;line-height:1;color:var(--ink)!important;opacity:.85;right:2px!important;top:0!important;z-index:5}
+.x:hover{opacity:1;color:var(--acc)!important}
 .cell img,.r img,.mr img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 .trq{display:none}
 .trf .sf,.trf .trsl{display:none}
@@ -883,6 +885,40 @@ body{font:500 17px/1.2 "Barlow Condensed",system-ui,sans-serif;background:var(--
   .board.ls .benchrow .cell{transform-style:preserve-3d;overflow:visible}
   .board.ls .benchrow .cell .cpw,.board.ls .benchrow .cell .nm,.board.ls .benchrow .cell .cb{transform:rotateX(-30deg);transform-origin:50% 100%}
   .board.ls .cell.bn .cpw .por{max-height:64px}
+
+  /* Faste menyknapper på alle sider */
+  .app>.tabs .tab,.app.inarena>.tabs .tab{flex:none;min-height:42px;height:42px}
+  .app.inarena>.tabs .bot{gap:3px;margin-top:2px}
+  .app.inarena>.tabs .bot .seg button{min-height:26px;height:26px}
+  .app.inarena>.tabs .bot .mini{min-height:28px;height:28px}
+  .app.inarena>.tabs .bot{display:grid!important;grid-template-columns:1fr 1fr}
+  .app.inarena>.tabs .bot .seg{grid-column:1/-1}.app.inarena>.tabs .bot #hopp{grid-column:1/-1}
+  /* Dialoger: bredere og uten scroll */
+  .dlg .box{width:min(760px,calc(100vw - 2*env(safe-area-inset-left) - 60px));max-width:none}
+  #pkd .box{width:min(720px,calc(100vw - 60px))}
+  /* Taktikk: to kolonner */
+  #tak .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;gap:4px 20px;align-content:start;padding:10px 16px}
+  #tak .box>*{grid-column:1}
+  #tak .box>.x{grid-column:auto}
+  #tak .box>.row,#tak .box>.acts,#tak .box>.err{grid-column:2}
+  #tak .box>.row{margin:2px 40px 2px 0;flex-wrap:nowrap;gap:8px}
+  #tak .box>.row label{min-width:76px;flex:none}
+  #tak .box .seg button{padding:2px 8px;min-height:36px;font-size:14px}
+  #tak .box>.acts{flex-wrap:nowrap;gap:8px}#tak .box>.acts .btn{padding:2px 12px;min-height:40px;font-size:15px}
+  #tak .box>.acts{margin-top:6px}
+  #tak .box>.proto{display:none}
+  #tak h2{margin:0 40px 0 0}
+  /* Stats: lagene side om side */
+  .st2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .st2 table{font-size:14px}.st2 td,.st2 th{padding:1px 3px}
+  .dlg .box:has(.stw){width:min(900px,calc(100vw - 50px))}
+  /* Hendelser (etter kamp, sesongslutt): to spalter */
+  #evd .box{width:min(820px,calc(100vw - 60px));column-count:2;column-gap:28px;padding:10px 18px}
+  #evd .box>.big,#evd .box>h2,#evd .box>.tap{column-span:all}
+  #evd .box>*{break-inside:avoid}
+  #evd .box .big{margin-bottom:2px}
+  /* Eksport/import: lavere tekstfelt */
+  .sv-t{min-height:90px;height:90px}
   .r.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
   .dlg .box{max-height:94dvh}
 }
@@ -2709,6 +2745,7 @@ function setView(v) {
   view = v;
   $('vSquad').hidden = v !== 'squad'; $('vArena').hidden = v !== 'arena'; $('vLeague').hidden = v !== 'league'; $('vMarket').hidden = v !== 'market';
   placeArenaCtl();
+  if (v === 'squad' && G && !G.draft) renderSquad();
   $('tSquad').classList.toggle('on', v === 'squad'); $('tArena').classList.toggle('on', v === 'arena'); $('tLeague').classList.toggle('on', v === 'league'); $('tMarket').classList.toggle('on', v === 'market');
   renderAll();
 }
@@ -3372,7 +3409,8 @@ $('bStat').onclick = () => {
     const tr = u.st.treff + u.st.bom;
     return `<tr><td style="color:var(--${s})">${esc(u.name)}</td><td>${u.st.skade}</td><td>${tr ? Math.round(u.st.treff / tr * 100) : 0}%</td><td>${u.st.ko}</td><td>${u.st.helbredet}</td><td>${Math.round(u.fatigue)}</td></tr>`;
   }).join('');
-  openDlg(`<h2>Stats</h2><table><tr><th>Creature</th><th>Dmg</th><th>Hit</th><th>KO</th><th>Heal</th><th>Tired</th></tr>${rows('home')}${rows('away')}</table>`);
+  const th = '<tr><th>Creature</th><th>Dmg</th><th>Hit</th><th>KO</th><th>Heal</th><th>Tired</th></tr>';
+  openDlg(`<div class="stw"><h2>Stats</h2><div class="st2"><table>${th}${rows('home')}</table><table>${th}${rows('away')}</table></div></div>`);
 };
 $('bRef').onclick = () => {
   openDlg(`<h2>Match log</h2><div class="feed">${feed.length ? feed.slice().reverse().map(f =>
@@ -3944,7 +3982,7 @@ let dTab = 'pool', dSort = 'rating', dRev = false, dSel = null, dBusy = false;
 const dRat = c => League.ability(c), dPot = c => Transfers.scoutPotential(c);
 function openDraft() { $('dft').hidden = false; dSel = null; $('dDet').classList.remove('open'); runDraftAI(); }
 function draftDone() {
-  Draft.finish(G, Transfers.value);
+  Draft.finish(G, Transfers.value); $('dDet').classList.remove('open');
   const me = G.teams.find(t => t.key === G.playerKey);
   $('dft').hidden = true;
   index(); saveGame(); setView('squad');
