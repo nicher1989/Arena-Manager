@@ -874,6 +874,15 @@ body{font:500 17px/1.2 "Barlow Condensed",system-ui,sans-serif;background:var(--
   .board.ls .half .cell{transform-style:preserve-3d;overflow:visible}
   .board.ls .half .cell .cpw,.board.ls .half .cell .nm,.board.ls .half .cell .cb{transform:rotateX(-30deg);transform-origin:50% 100%}
   .board.ls .half .cell.u{background:radial-gradient(ellipse 46% 26% at 50% 80%,#000b,transparent 72%),#1b141130}
+
+  /* Benken i samme vinkel som banen */
+  .board.ls .dug{display:contents}
+  .board.ls .dugh{grid-column:1;grid-row:1;align-self:end;padding:0 0 0 4px}
+  .board.ls .dug .benchrow{grid-column:1;grid-row:2;min-height:0;gap:5px;padding:2px;transform:rotateX(30deg);transform-origin:50% 100%;transform-style:preserve-3d;
+    background:linear-gradient(90deg,#0c0907d9,#0c090799);border-right:1px solid #3a2a20}
+  .board.ls .benchrow .cell{transform-style:preserve-3d;overflow:visible}
+  .board.ls .benchrow .cell .cpw,.board.ls .benchrow .cell .nm,.board.ls .benchrow .cell .cb{transform:rotateX(-30deg);transform-origin:50% 100%}
+  .board.ls .cell.bn .cpw .por{max-height:64px}
   .r.sel{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc)}
   .dlg .box{max-height:94dvh}
 }
